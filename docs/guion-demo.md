@@ -36,7 +36,7 @@ Cómo se ve en la terminal:
   entre grupo y grupo. El detalle de cada consulta se pide después, en el paso 3.
 - El verificador aparece como `verificador(Verificar borrador...)` y abajo se ve cuánto lleva.
 - La interfaz ocupa toda la terminal. Cuando termina, la respuesta queda parada en el final:
-  subí con la rueda del mouse (o Re Pág) para leerla desde arriba. Con Ctrl+Fin volvés al final.
+  subí con la rueda del mouse para leerla desde arriba. Con Ctrl+Fin volvés al final.
 
 Qué debería decir la respuesta: cayó 13,8 % contra febrero y 22,1 % por día. La causa principal es
 la marca Nova en Celulares. Climatización cae, pero es estacional. Las causas operativas van como hipótesis.
