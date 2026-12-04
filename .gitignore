@@ -1,0 +1,6 @@
+registro/
+.venv/
+__pycache__/
+*.pyc
+evals/corridas/
+.claude/settings.local.json

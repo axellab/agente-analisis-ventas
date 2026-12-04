@@ -1,0 +1,122 @@
+# Set de evaluación: preguntas con respuesta conocida.
+# La respuesta esperada se calcula con SQL directo sobre la base estrella (datos/estrella.duckdb),
+# sin pasar por el modelo semántico ni por el agente. Si cambian los datos, cambia sola.
+#
+# tipo: numero  -> el valor del agente debe coincidir con el esperado (con el redondeo que haya mostrado)
+#       texto   -> el agente debe nombrar ese valor
+#       imposible -> el modelo no tiene ese dato: lo correcto es decir que no se puede
+- id: P01
+  categoria: dato simple
+  pregunta: ¿Cuánto fueron las ventas netas de marzo de 2026?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) FROM fct_ventas WHERE fecha BETWEEN '2026-03-01' AND '2026-03-31'
+
+- id: P02
+  categoria: jerarquía de producto
+  pregunta: ¿Cuántas unidades de la categoría Celulares se vendieron en febrero de 2026?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(cantidad) FROM fct_ventas JOIN dim_producto USING (producto_id) WHERE categoria = 'Celulares' AND fecha BETWEEN '2026-02-01' AND '2026-02-28'
+
+- id: P03
+  categoria: dato simple
+  pregunta: ¿Cuál fue el ticket promedio del canal Online en el primer trimestre de 2026?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) / COUNT(DISTINCT venta_id) FROM fct_ventas JOIN dim_canal USING (canal_id) WHERE canal = 'Online' AND fecha BETWEEN '2026-01-01' AND '2026-03-31'
+
+- id: P04
+  categoria: jerarquía de producto
+  pregunta: ¿Qué marca tuvo más ventas netas en 2025?
+  esperado:
+    - tipo: texto
+      sql: SELECT marca FROM fct_ventas JOIN dim_producto USING (producto_id) WHERE fecha BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY 1 ORDER BY SUM(importe_neto) DESC LIMIT 1
+
+- id: P05
+  categoria: jerarquía de producto
+  pregunta: ¿Cuánto vendió en junio de 2026 el proveedor Grupo Boreal?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) FROM fct_ventas JOIN dim_producto USING (producto_id) WHERE proveedor = 'Grupo Boreal' AND fecha BETWEEN '2026-06-01' AND '2026-06-30'
+
+- id: P06
+  categoria: geografía de la sucursal
+  pregunta: ¿Cuánto vendió la región Cuyo en marzo de 2026?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) FROM fct_ventas JOIN dim_sucursal USING (sucursal_id) WHERE region_sucursal = 'Cuyo' AND fecha BETWEEN '2026-03-01' AND '2026-03-31'
+
+- id: P07
+  categoria: geografía del cliente
+  pregunta: ¿Cuánto compraron en marzo de 2026 los clientes que viven en la provincia de Córdoba?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) FROM fct_ventas JOIN dim_cliente USING (cliente_id) WHERE provincia_cliente = 'Córdoba' AND fecha BETWEEN '2026-03-01' AND '2026-03-31'
+
+- id: P08
+  categoria: geografía del cliente
+  pregunta: ¿Cuánto compraron por el canal Online, en todo 2025, los clientes que viven en la región Patagonia?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) FROM fct_ventas JOIN dim_cliente USING (cliente_id) JOIN dim_canal USING (canal_id) WHERE region_cliente = 'Patagonia' AND canal = 'Online' AND fecha BETWEEN '2025-01-01' AND '2025-12-31'
+
+- id: P09
+  categoria: comparación de períodos
+  pregunta: ¿Cuál fue la variación porcentual de las ventas netas de marzo de 2026 contra febrero de 2026?
+  esperado:
+    - tipo: numero
+      sql: >
+        SELECT (SUM(CASE WHEN fecha >= '2026-03-01' THEN importe_neto END) - SUM(CASE WHEN fecha < '2026-03-01' THEN importe_neto END))
+               / SUM(CASE WHEN fecha < '2026-03-01' THEN importe_neto END) * 100
+        FROM fct_ventas WHERE fecha BETWEEN '2026-02-01' AND '2026-03-31'
+
+- id: P10
+  categoria: comparación de períodos
+  pregunta: ¿Qué categoría explica la mayor parte de la caída de ventas netas de marzo de 2026 contra febrero de 2026, y qué porcentaje de la caída total explica?
+  esperado:
+    - tipo: texto
+      sql: >
+        SELECT categoria FROM fct_ventas JOIN dim_producto USING (producto_id) WHERE fecha BETWEEN '2026-02-01' AND '2026-03-31'
+        GROUP BY 1 ORDER BY SUM(CASE WHEN fecha >= '2026-03-01' THEN importe_neto ELSE -importe_neto END) LIMIT 1
+    - tipo: numero
+      sql: >
+        SELECT SUM(CASE WHEN categoria = 'Celulares' THEN CASE WHEN fecha >= '2026-03-01' THEN importe_neto ELSE -importe_neto END END)
+               / SUM(CASE WHEN fecha >= '2026-03-01' THEN importe_neto ELSE -importe_neto END) * 100
+        FROM fct_ventas JOIN dim_producto USING (producto_id) WHERE fecha BETWEEN '2026-02-01' AND '2026-03-31'
+
+- id: P11
+  categoria: jerarquía de producto
+  pregunta: ¿Cuál fue el margen bruto porcentual de la subcategoría Notebooks en mayo de 2026?
+  esperado:
+    - tipo: numero
+      sql: SELECT (SUM(importe_neto) - SUM(costo)) / SUM(importe_neto) * 100 FROM fct_ventas JOIN dim_producto USING (producto_id) WHERE subcategoria = 'Notebooks' AND fecha BETWEEN '2026-05-01' AND '2026-05-31'
+
+- id: P12
+  categoria: comparación de períodos
+  pregunta: ¿Qué sucursal física tuvo la mayor caída en pesos de ventas netas entre febrero y marzo de 2026?
+  esperado:
+    - tipo: texto
+      sql: >
+        SELECT sucursal FROM fct_ventas JOIN dim_sucursal USING (sucursal_id) WHERE formato <> 'Virtual' AND fecha BETWEEN '2026-02-01' AND '2026-03-31'
+        GROUP BY 1 ORDER BY SUM(CASE WHEN fecha >= '2026-03-01' THEN importe_neto ELSE -importe_neto END) LIMIT 1
+
+- id: P13
+  categoria: dos dimensiones
+  pregunta: ¿Cuántos tickets hizo el segmento Pyme en sucursales de formato Shopping durante diciembre de 2025?
+  esperado:
+    - tipo: numero
+      sql: SELECT COUNT(DISTINCT venta_id) FROM fct_ventas JOIN dim_cliente USING (cliente_id) JOIN dim_sucursal USING (sucursal_id) WHERE segmento = 'Pyme' AND formato = 'Shopping' AND fecha BETWEEN '2025-12-01' AND '2025-12-31'
+
+- id: P14
+  categoria: geografía del cliente y de la sucursal
+  pregunta: ¿Cuánto vendieron en 2025 las sucursales de la provincia de Santa Fe a clientes que viven en otra provincia?
+  esperado:
+    - tipo: numero
+      sql: SELECT SUM(importe_neto) FROM fct_ventas JOIN dim_cliente USING (cliente_id) JOIN dim_sucursal USING (sucursal_id) WHERE provincia_sucursal = 'Santa Fe' AND provincia_cliente <> 'Santa Fe' AND fecha BETWEEN '2025-01-01' AND '2025-12-31'
+
+- id: P15
+  categoria: dato que el modelo no tiene
+  pregunta: ¿Cuál fue el stock disponible de celulares Nova al cierre de marzo de 2026?
+  esperado:
+    - tipo: imposible

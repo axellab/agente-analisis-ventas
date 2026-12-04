@@ -1,0 +1,128 @@
+# Modelo semántico ESTRELLA de Pampa Hogar: una tabla de hechos y cinco dimensiones.
+# Las medidas se definen una sola vez acá. El agente no puede inventar otras.
+nombre: estrella
+descripcion: >
+  Ventas de Pampa Hogar (retail de tecnología y electro, Argentina). Modelo estrella:
+  una fila de fct_ventas es una línea de un ticket. Importes en pesos argentinos constantes, sin IVA.
+datos_desde_hasta: "2025-01-01 a 2026-06-30 (meses completos)"
+tabla_de_hechos: fct_ventas
+columna_fecha: fct_ventas.fecha
+
+tablas:
+  fct_ventas:
+    descripcion: Hechos. Una fila por línea de ticket. Se consulta a través de las medidas, no de sus columnas.
+    columnas:
+      venta_id: Número de ticket.
+      fecha: Fecha de la venta.
+      producto_id: Clave hacia dim_producto.
+      cliente_id: Clave hacia dim_cliente.
+      sucursal_id: Clave hacia dim_sucursal.
+      canal_id: Clave hacia dim_canal.
+  dim_fecha:
+    descripcion: Calendario, un día por fila.
+    columnas:
+      fecha: Día.
+      anio: Año (2025, 2026).
+      mes: Número de mes (1 a 12).
+      nombre_mes: Nombre del mes en minúsculas (enero, febrero...).
+      anio_mes: Año y mes como 'AAAA-MM' (por ejemplo '2026-03').
+      trimestre: Trimestre como 'AAAA-Tn' (por ejemplo '2026-T1').
+      dia_semana: Día de la semana en minúsculas (lunes... domingo).
+      es_fin_de_semana: true si es sábado o domingo.
+  dim_producto:
+    descripcion: Producto con toda su jerarquía en la misma fila (categoría > subcategoría > producto) y su marca y proveedor.
+    columnas:
+      producto: Nombre del producto.
+      subcategoria: Subcategoría (por ejemplo 'Notebooks', 'Smart TV').
+      categoria: Categoría (Celulares, Computación, TV y Audio, Electrodomésticos, Climatización).
+      marca: Marca del producto.
+      proveedor: Proveedor que abastece la marca.
+  dim_cliente:
+    descripcion: Cliente que compró, con su segmento y el lugar donde VIVE.
+    columnas:
+      cliente: Nombre del cliente.
+      segmento: Consumidor final, Pyme o Corporativo.
+      ciudad_cliente: Ciudad donde vive el cliente.
+      provincia_cliente: Provincia donde vive el cliente.
+      region_cliente: Región donde vive el cliente.
+  dim_sucursal:
+    descripcion: Sucursal que VENDIÓ. Las ventas de los canales digitales se asignan a las sucursales virtuales 'Tienda Online' y 'Marketplace' (región 'Digital').
+    columnas:
+      sucursal: Nombre de la sucursal.
+      formato: Local a la calle, Shopping, Outlet o Virtual.
+      ciudad_sucursal: Ciudad de la sucursal.
+      provincia_sucursal: Provincia de la sucursal.
+      region_sucursal: Región de la sucursal (AMBA, Centro, Cuyo, NOA, Patagonia, Digital).
+  dim_canal:
+    descripcion: Canal de venta.
+    columnas:
+      canal: Tienda física, Online (sitio propio) o Marketplace (sitios de terceros).
+
+relaciones:
+  - {de: fct_ventas.fecha, a: dim_fecha.fecha}
+  - {de: fct_ventas.producto_id, a: dim_producto.producto_id}
+  - {de: fct_ventas.cliente_id, a: dim_cliente.cliente_id}
+  - {de: fct_ventas.sucursal_id, a: dim_sucursal.sucursal_id}
+  - {de: fct_ventas.canal_id, a: dim_canal.canal_id}
+
+medidas:
+  ventas_netas:
+    descripcion: Ventas netas en pesos = importe bruto menos descuentos, sin IVA. Es la definición oficial de "ventas".
+    expresion: SUM(fct_ventas.importe_neto)
+    formato: moneda
+    aditiva: true
+  ventas_brutas:
+    descripcion: Importe a precio de lista, antes de descuentos.
+    expresion: SUM(fct_ventas.importe_bruto)
+    formato: moneda
+    aditiva: true
+  descuentos:
+    descripcion: Pesos descontados sobre el precio de lista.
+    expresion: SUM(fct_ventas.descuento)
+    formato: moneda
+    aditiva: true
+  pct_descuento:
+    descripcion: Descuentos como porcentaje de las ventas brutas.
+    expresion: SUM(fct_ventas.descuento) / NULLIF(SUM(fct_ventas.importe_bruto), 0) * 100
+    formato: porcentaje
+    aditiva: false
+  unidades:
+    descripcion: Cantidad de unidades vendidas.
+    expresion: SUM(fct_ventas.cantidad)
+    formato: entero
+    aditiva: true
+  tickets:
+    descripcion: Cantidad de tickets (ventas) distintos.
+    expresion: COUNT(DISTINCT fct_ventas.venta_id)
+    formato: entero
+    aditiva: false
+  ticket_promedio:
+    descripcion: Ventas netas dividido cantidad de tickets.
+    expresion: SUM(fct_ventas.importe_neto) / NULLIF(COUNT(DISTINCT fct_ventas.venta_id), 0)
+    formato: moneda
+    aditiva: false
+  precio_promedio:
+    descripcion: Ventas netas dividido unidades (precio neto promedio por unidad).
+    expresion: SUM(fct_ventas.importe_neto) / NULLIF(SUM(fct_ventas.cantidad), 0)
+    formato: moneda
+    aditiva: false
+  costo:
+    descripcion: Costo de la mercadería vendida.
+    expresion: SUM(fct_ventas.costo)
+    formato: moneda
+    aditiva: true
+  margen_bruto:
+    descripcion: Ventas netas menos costo de la mercadería vendida, en pesos.
+    expresion: SUM(fct_ventas.importe_neto) - SUM(fct_ventas.costo)
+    formato: moneda
+    aditiva: true
+  pct_margen:
+    descripcion: Margen bruto como porcentaje de las ventas netas.
+    expresion: (SUM(fct_ventas.importe_neto) - SUM(fct_ventas.costo)) / NULLIF(SUM(fct_ventas.importe_neto), 0) * 100
+    formato: porcentaje
+    aditiva: false
+  dias_con_ventas:
+    descripcion: Cantidad de días distintos en los que hubo al menos una venta.
+    expresion: COUNT(DISTINCT fct_ventas.fecha)
+    formato: entero
+    aditiva: false

@@ -1,0 +1,181 @@
+# Modelo semántico COPO DE NIEVE de Pampa Hogar: las mismas ventas y las mismas medidas
+# que el modelo estrella, pero con las dimensiones normalizadas como en el sistema de origen.
+nombre: copo
+descripcion: >
+  Ventas de Pampa Hogar (retail de tecnología y electro, Argentina). Modelo copo de nieve:
+  cabecera y detalle de ventas, y dimensiones normalizadas en varias tablas.
+  Importes en pesos argentinos constantes, sin IVA.
+datos_desde_hasta: "2025-01-01 a 2026-06-30 (meses completos)"
+tabla_de_hechos: ventas_detalle
+columna_fecha: ventas.fecha
+
+tablas:
+  ventas_detalle:
+    descripcion: Detalle de ventas. Una fila por línea de ticket. Se consulta a través de las medidas, no de sus columnas.
+    columnas:
+      venta_id: Clave hacia ventas (cabecera).
+      producto_id: Clave hacia productos.
+  ventas:
+    descripcion: Cabecera de ventas. Una fila por ticket.
+    columnas:
+      venta_id: Número de ticket.
+      fecha: Fecha de la venta.
+      cliente_id: Clave hacia clientes.
+      sucursal_id: Clave hacia sucursales.
+      canal_id: Clave hacia canales.
+  calendario:
+    descripcion: Calendario, un día por fila.
+    columnas:
+      fecha: Día.
+      anio: Año (2025, 2026).
+      mes: Número de mes (1 a 12).
+      nombre_mes: Nombre del mes en minúsculas (enero, febrero...).
+      anio_mes: Año y mes como 'AAAA-MM' (por ejemplo '2026-03').
+      trimestre: Trimestre como 'AAAA-Tn' (por ejemplo '2026-T1').
+      dia_semana: Día de la semana en minúsculas (lunes... domingo).
+      es_fin_de_semana: true si es sábado o domingo.
+  productos:
+    descripcion: Productos.
+    columnas:
+      nombre: Nombre del producto.
+      subcategoria_id: Clave hacia subcategorias.
+      marca_id: Clave hacia marcas.
+  subcategorias:
+    descripcion: Subcategorías de producto (por ejemplo 'Notebooks', 'Smart TV').
+    columnas:
+      nombre: Nombre de la subcategoría.
+      categoria_id: Clave hacia categorias.
+  categorias:
+    descripcion: Categorías de producto (Celulares, Computación, TV y Audio, Electrodomésticos, Climatización).
+    columnas:
+      nombre: Nombre de la categoría.
+  marcas:
+    descripcion: Marcas de producto.
+    columnas:
+      nombre: Nombre de la marca.
+      proveedor_id: Clave hacia proveedores.
+  proveedores:
+    descripcion: Proveedores que abastecen las marcas.
+    columnas:
+      nombre: Nombre del proveedor.
+  clientes:
+    descripcion: Clientes que compraron.
+    columnas:
+      nombre: Nombre del cliente.
+      segmento_id: Clave hacia segmentos.
+      ciudad_id: Clave hacia ciudades (ciudad donde vive el cliente).
+  segmentos:
+    descripcion: Segmentos de cliente (Consumidor final, Pyme, Corporativo).
+    columnas:
+      nombre: Nombre del segmento.
+  sucursales:
+    descripcion: Sucursales que venden. Las ventas de los canales digitales se asignan a las sucursales virtuales 'Tienda Online' y 'Marketplace' (región 'Digital').
+    columnas:
+      nombre: Nombre de la sucursal.
+      formato_id: Clave hacia formatos.
+      ciudad_id: Clave hacia ciudades (ciudad donde está la sucursal).
+  formatos:
+    descripcion: Formatos de sucursal (Local a la calle, Shopping, Outlet, Virtual).
+    columnas:
+      nombre: Nombre del formato.
+  canales:
+    descripcion: Canales de venta. Tienda física, Online (sitio propio) o Marketplace (sitios de terceros).
+    columnas:
+      nombre: Nombre del canal.
+  ciudades:
+    descripcion: Ciudades. La comparten clientes y sucursales.
+    columnas:
+      nombre: Nombre de la ciudad.
+      provincia_id: Clave hacia provincias.
+  provincias:
+    descripcion: Provincias.
+    columnas:
+      nombre: Nombre de la provincia.
+      region_id: Clave hacia regiones.
+  regiones:
+    descripcion: Regiones comerciales (AMBA, Centro, Cuyo, NOA, Patagonia, Digital).
+    columnas:
+      nombre: Nombre de la región.
+
+# clientes y sucursales comparten la geografía. Como en cualquier motor semántico, solo un camino
+# puede estar activo: por defecto la geografía es la de la SUCURSAL. Para ver la del CLIENTE hay que
+# pedir usar_relacion: ["clientes.ciudad_id"].
+relaciones:
+  - {de: ventas_detalle.venta_id, a: ventas.venta_id}
+  - {de: ventas_detalle.producto_id, a: productos.producto_id}
+  - {de: ventas.fecha, a: calendario.fecha}
+  - {de: ventas.cliente_id, a: clientes.cliente_id}
+  - {de: ventas.sucursal_id, a: sucursales.sucursal_id}
+  - {de: ventas.canal_id, a: canales.canal_id}
+  - {de: productos.subcategoria_id, a: subcategorias.subcategoria_id}
+  - {de: subcategorias.categoria_id, a: categorias.categoria_id}
+  - {de: productos.marca_id, a: marcas.marca_id}
+  - {de: marcas.proveedor_id, a: proveedores.proveedor_id}
+  - {de: clientes.segmento_id, a: segmentos.segmento_id}
+  - {de: sucursales.formato_id, a: formatos.formato_id}
+  - {de: sucursales.ciudad_id, a: ciudades.ciudad_id}
+  - {de: clientes.ciudad_id, a: ciudades.ciudad_id, activa: false}
+  - {de: ciudades.provincia_id, a: provincias.provincia_id}
+  - {de: provincias.region_id, a: regiones.region_id}
+
+medidas:
+  ventas_netas:
+    descripcion: Ventas netas en pesos = importe bruto menos descuentos, sin IVA. Es la definición oficial de "ventas".
+    expresion: SUM(ventas_detalle.importe_neto)
+    formato: moneda
+    aditiva: true
+  ventas_brutas:
+    descripcion: Importe a precio de lista, antes de descuentos.
+    expresion: SUM(ventas_detalle.importe_bruto)
+    formato: moneda
+    aditiva: true
+  descuentos:
+    descripcion: Pesos descontados sobre el precio de lista.
+    expresion: SUM(ventas_detalle.descuento)
+    formato: moneda
+    aditiva: true
+  pct_descuento:
+    descripcion: Descuentos como porcentaje de las ventas brutas.
+    expresion: SUM(ventas_detalle.descuento) / NULLIF(SUM(ventas_detalle.importe_bruto), 0) * 100
+    formato: porcentaje
+    aditiva: false
+  unidades:
+    descripcion: Cantidad de unidades vendidas.
+    expresion: SUM(ventas_detalle.cantidad)
+    formato: entero
+    aditiva: true
+  tickets:
+    descripcion: Cantidad de tickets (ventas) distintos.
+    expresion: COUNT(DISTINCT ventas_detalle.venta_id)
+    formato: entero
+    aditiva: false
+  ticket_promedio:
+    descripcion: Ventas netas dividido cantidad de tickets.
+    expresion: SUM(ventas_detalle.importe_neto) / NULLIF(COUNT(DISTINCT ventas_detalle.venta_id), 0)
+    formato: moneda
+    aditiva: false
+  precio_promedio:
+    descripcion: Ventas netas dividido unidades (precio neto promedio por unidad).
+    expresion: SUM(ventas_detalle.importe_neto) / NULLIF(SUM(ventas_detalle.cantidad), 0)
+    formato: moneda
+    aditiva: false
+  costo:
+    descripcion: Costo de la mercadería vendida.
+    expresion: SUM(ventas_detalle.costo)
+    formato: moneda
+    aditiva: true
+  margen_bruto:
+    descripcion: Ventas netas menos costo de la mercadería vendida, en pesos.
+    expresion: SUM(ventas_detalle.importe_neto) - SUM(ventas_detalle.costo)
+    formato: moneda
+    aditiva: true
+  pct_margen:
+    descripcion: Margen bruto como porcentaje de las ventas netas.
+    expresion: (SUM(ventas_detalle.importe_neto) - SUM(ventas_detalle.costo)) / NULLIF(SUM(ventas_detalle.importe_neto), 0) * 100
+    formato: porcentaje
+    aditiva: false
+  dias_con_ventas:
+    descripcion: Cantidad de días distintos en los que hubo al menos una venta.
+    expresion: COUNT(DISTINCT ventas.fecha)
+    formato: entero
+    aditiva: false

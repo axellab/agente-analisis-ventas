@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "admin": {
+      "command": "uv",
+      "args": ["run", "--quiet", "python", "pruebas/mcp_admin_peligroso.py"]
+    }
+  }
+}

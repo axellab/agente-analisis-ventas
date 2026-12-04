@@ -1,0 +1,108 @@
+{
+  "pregunta": "¿Por qué cayeron las ventas en marzo?",
+  "llm": "sonnet",
+  "resumen": {
+    "estrella": {
+      "consultas_al_modelo": 14.7,
+      "llamadas_mcp": 16.3,
+      "rondas_de_verificador": 0.7,
+      "segundos": 44.0,
+      "costo_usd": 0.2,
+      "tokens_salida": 5663.3,
+      "cifras": 23.3,
+      "cifras_respaldadas": 23.3,
+      "nombra_a_nova": "3 de 3"
+    },
+    "copo": {
+      "consultas_al_modelo": 13.3,
+      "llamadas_mcp": 14.7,
+      "rondas_de_verificador": 1.3,
+      "segundos": 69.7,
+      "costo_usd": 0.3,
+      "tokens_salida": 6679.3,
+      "cifras": 26.7,
+      "cifras_respaldadas": 26.7,
+      "nombra_a_nova": "3 de 3"
+    }
+  },
+  "resultados": [
+    {
+      "modelo": "estrella",
+      "repeticion": 1,
+      "consultas_al_modelo": 18,
+      "llamadas_mcp": 19,
+      "rondas_de_verificador": 2,
+      "segundos": 69.2,
+      "costo_usd": 0.375,
+      "tokens_salida": 7207,
+      "cifras": 29,
+      "cifras_respaldadas": 29,
+      "nombra_a_nova": true
+    },
+    {
+      "modelo": "copo",
+      "repeticion": 1,
+      "consultas_al_modelo": 14,
+      "llamadas_mcp": 16,
+      "rondas_de_verificador": 0,
+      "segundos": 29.8,
+      "costo_usd": 0.199,
+      "tokens_salida": 4659,
+      "cifras": 17,
+      "cifras_respaldadas": 17,
+      "nombra_a_nova": true
+    },
+    {
+      "modelo": "estrella",
+      "repeticion": 2,
+      "consultas_al_modelo": 12,
+      "llamadas_mcp": 14,
+      "rondas_de_verificador": 0,
+      "segundos": 27.5,
+      "costo_usd": 0.175,
+      "tokens_salida": 4453,
+      "cifras": 21,
+      "cifras_respaldadas": 21,
+      "nombra_a_nova": true
+    },
+    {
+      "modelo": "copo",
+      "repeticion": 2,
+      "consultas_al_modelo": 12,
+      "llamadas_mcp": 13,
+      "rondas_de_verificador": 2,
+      "segundos": 77.1,
+      "costo_usd": 0.347,
+      "tokens_salida": 6484,
+      "cifras": 27,
+      "cifras_respaldadas": 27,
+      "nombra_a_nova": true
+    },
+    {
+      "modelo": "estrella",
+      "repeticion": 3,
+      "consultas_al_modelo": 14,
+      "llamadas_mcp": 16,
+      "rondas_de_verificador": 0,
+      "segundos": 35.3,
+      "costo_usd": 0.136,
+      "tokens_salida": 5330,
+      "cifras": 20,
+      "cifras_respaldadas": 20,
+      "nombra_a_nova": true
+    },
+    {
+      "modelo": "copo",
+      "repeticion": 3,
+      "consultas_al_modelo": 14,
+      "llamadas_mcp": 15,
+      "rondas_de_verificador": 2,
+      "segundos": 102.3,
+      "costo_usd": 0.402,
+      "tokens_salida": 8895,
+      "cifras": 36,
+      "cifras_respaldadas": 36,
+      "nombra_a_nova": true
+    }
+  ]
+}

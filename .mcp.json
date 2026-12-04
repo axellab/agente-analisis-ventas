@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ventas": {
+      "command": "uv",
+      "args": ["run", "--quiet", "python", "servidor_mcp/servidor.py"],
+      "env": {
+        "MODELO": "${MODELO:-estrella}"
+      }
+    }
+  }
+}
