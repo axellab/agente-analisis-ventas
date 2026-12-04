@@ -165,7 +165,9 @@ class Modelo:
             tablas.add(t)
             condiciones.append(f"{self.columna_fecha} BETWEEN {_literal(d)} AND {_literal(h)}")
         for f in filtros or []:
-            if not isinstance(f, dict) or "columna" not in f or "valor" not in f:
+            # Una clave que no existe (por ejemplo "operador" en lugar de "op") se rechaza: si se ignorara,
+            # el filtro se aplicaría con "=" y la consulta devolvería otra cosa sin avisar.
+            if not isinstance(f, dict) or "columna" not in f or "valor" not in f or set(f) - {"columna", "op", "valor"}:
                 raise ErrorDeModelo(f"Filtro inválido: {f!r}. Formato: {{\"columna\": \"tabla.columna\", \"op\": \"=\", \"valor\": ...}}.")
             t, c = self._col(f["columna"])
             tablas.add(t)

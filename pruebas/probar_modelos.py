@@ -48,7 +48,8 @@ print(f"Estrella y copo coinciden: {len(PARES)} dimensiones x {len(medidas)} med
 
 # el modelo rechaza lo que no existe, en lugar de adivinar
 for malo in (dict(medidas=["ventas"]), dict(medidas=["ventas_netas"], agrupar_por=["dim_producto.color"]),
-             dict(medidas=["ventas_netas"], filtros=[{"columna": "dim_canal.canal", "op": "parecido", "valor": "x"}])):
+             dict(medidas=["ventas_netas"], filtros=[{"columna": "dim_canal.canal", "op": "parecido", "valor": "x"}]),
+             dict(medidas=["ventas_netas"], filtros=[{"columna": "dim_canal.canal", "operador": "!=", "valor": "Online"}])):
     try:
         e.consultar(**malo)
         raise AssertionError(f"debió rechazar {malo}")
