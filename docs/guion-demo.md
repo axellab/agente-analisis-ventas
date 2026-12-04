@@ -6,7 +6,8 @@
 - Dos pestañas abiertas en la carpeta del proyecto:
   1. `claude --model sonnet` ya iniciado (con Sonnet el diagnóstico tarda entre 1:20 y 2:20).
   2. Una terminal libre para los comandos de `pruebas/`.
-- Borrá el registro de la corrida anterior, así las consultas arrancan en `Q-0001`: borrar la carpeta `registro/`.
+- Borrá el registro de la corrida anterior, así las consultas arrancan en `Q-0001`: borrar la carpeta `registro/`
+  (`rm -r registro`; en PowerShell, `Remove-Item -Recurse registro`).
 - Hacé una pasada completa una hora antes. Si algo falla en vivo, las slides ocultas del final
   tienen la corrida real capturada.
 

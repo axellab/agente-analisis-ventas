@@ -26,7 +26,9 @@ Todo corre en tu máquina, con datos sintéticos de una empresa ficticia (Pampa 
 ## Requisitos
 
 - [Claude Code](https://code.claude.com/docs) instalado y con sesión iniciada.
-- [uv](https://docs.astral.sh/uv/) (instala Python y las dependencias solo). En Windows: `winget install astral-sh.uv`.
+- [uv](https://docs.astral.sh/uv/) (instala Python y las dependencias solo). En Windows: `winget install astral-sh.uv`
+  y abrí una terminal nueva. `claude` tiene que arrancar desde una terminal que tenga `uv` en el PATH,
+  porque el servidor MCP y los hooks lo usan.
 
 ## Preparación (una vez)
 

@@ -73,13 +73,15 @@ def correr(tarea: dict) -> dict:
     carpeta: Path = tarea["carpeta"]
     carpeta.mkdir(parents=True, exist_ok=True)
     entorno = {**os.environ, "MODELO": tarea["modelo"], "REGISTRO_DIR": str(carpeta)}
-    comando = [tarea["claude"], "-p", tarea["pregunta"] + FORMATO, "--output-format", "stream-json", "--verbose",
+    comando = [tarea["claude"], "-p", "--output-format", "stream-json", "--verbose",
                "--max-turns", "40", "--mcp-config", str(RAIZ / ".mcp.json"), "--strict-mcp-config"]
     if tarea["llm"]:
         comando += ["--model", tarea["llm"]]
     try:
-        p = subprocess.run(comando, cwd=RAIZ, env=entorno, capture_output=True, text=True, encoding="utf-8", timeout=600, stdin=subprocess.DEVNULL)
-        salida = p.stdout
+        # La pregunta va por la entrada estándar y no como argumento: en Windows `claude` suele ser un .cmd (npm),
+        # y cmd.exe corta la línea en el primer salto de línea (se pierden el formato pedido y las opciones que siguen).
+        p = subprocess.run(comando, cwd=RAIZ, env=entorno, capture_output=True, input=(tarea["pregunta"] + FORMATO).encode("utf-8"), timeout=600)
+        salida = p.stdout.decode("utf-8", "replace")
     except subprocess.TimeoutExpired as e:
         salida = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
     (carpeta / "transcripcion.jsonl").write_text(salida, encoding="utf-8")
@@ -176,6 +178,8 @@ def main() -> None:
     ap.add_argument("--solo", nargs="*", help="ids de preguntas a correr (por ejemplo P07 P14)")
     ap.add_argument("--salida", default=None, help="carpeta de salida (por defecto evals/corridas/<fecha>)")
     a = ap.parse_args()
+    # En Windows, con la salida redirigida, Python usa cp1252 y falla al imprimir una respuesta con "→" o "✓".
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     claude = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
     if not claude:

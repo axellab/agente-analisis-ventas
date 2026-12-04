@@ -29,6 +29,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", default=None)
     a = ap.parse_args()
+    # En Windows, con la salida redirigida, Python usa cp1252 y falla al imprimir una respuesta con "→" o "✓".
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     claude = os.environ.get("CLAUDE_BIN") or shutil.which("claude") or sys.exit("No encuentro el comando 'claude'.")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         copia = Path(tmp) / "agente-rebelde"
