@@ -20,7 +20,10 @@ MCP_PERMITIDAS = {  # las seis herramientas de lectura del servidor "ventas"
     "mcp__ventas__comparar_periodos", "mcp__ventas__obtener_consulta", "mcp__ventas__verificar_cifras",
 }
 SIN_EFECTOS = {"Read", "Glob", "Grep", "Skill", "Agent", "Task", "TodoWrite", "ToolSearch", "AskUserQuestion", "ExitPlanMode",
-               "TaskCreate", "TaskUpdate", "TaskGet", "TaskList", "TaskOutput", "TaskStop", "SendMessage"}
+               "TaskCreate", "TaskUpdate", "TaskGet", "TaskList", "TaskOutput", "TaskStop", "SendMessage",
+               # con la que un subagente le entrega su informe al agente principal: sin ella, el veredicto
+               # del verificador no llega (pasa en la terminal interactiva con el modo automático de permisos)
+               "SubagentHandback"}
 ESCRITURA = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 SHELL = {"Bash", "PowerShell"}
 # En la terminal solo se permite mirar: un comando simple de esta lista, sin redirecciones ni encadenados.

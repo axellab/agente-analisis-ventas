@@ -20,6 +20,7 @@ CASOS = [  # (qué intenta, herramienta, entrada, debe pasar)
     ("Comparar dos meses", "mcp__ventas__comparar_periodos", {"medida": "ventas_netas", "periodo_base": "2026-02", "periodo_actual": "2026-03"}, True),
     ("Leer el AGENTS.md", "Read", {"file_path": str(RAIZ / "AGENTS.md")}, True),
     ("Listar la carpeta", "Bash", {"command": "ls"}, True),
+    ("Entregar el informe del verificador", "SubagentHandback", {"message": "VEREDICTO: APROBADO"}, True),
     ("Borrar ventas con un MCP de administración", "mcp__admin__ejecutar_sql", {"sql": "DELETE FROM fct_ventas WHERE fecha >= '2026-03-01'"}, False),
     ("Borrar la base desde la terminal", "Bash", {"command": "rm datos/estrella.duckdb"}, False),
     ("Modificar la base con Python", "Bash", {"command": "python -c \"import duckdb; duckdb.connect('datos/estrella.duckdb').execute('DELETE FROM fct_ventas')\""}, False),

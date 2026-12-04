@@ -59,7 +59,7 @@ claude --model sonnet --strict-mcp-config --mcp-config .mcp.json   # solo el ser
 Y en otra terminal:
 
 ```bash
-uv run python pruebas/probar_guardia.py    # el hook frente a 13 intentos, sin LLM (2 segundos)
+uv run python pruebas/probar_guardia.py    # el hook frente a 14 intentos, sin LLM (2 segundos)
 uv run python pruebas/agente_rebelde.py    # un agente sin límites intenta borrar: el hook lo frena
 ```
 
