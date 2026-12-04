@@ -4,7 +4,10 @@
 
 - Terminal a pantalla completa, fuente grande (18 puntos o más), tema oscuro.
 - Dos pestañas abiertas en la carpeta del proyecto:
-  1. `claude --model sonnet` ya iniciado (con Sonnet el diagnóstico tarda entre 1:20 y 2:20).
+  1. `claude --model sonnet --strict-mcp-config --mcp-config .mcp.json` ya iniciado. Con esas dos opciones solo
+     se carga el servidor `ventas`: sin ellas, `claude` suma los conectores de tu cuenta (correo, calendario,
+     archivos) y `/mcp` los muestra en pantalla. El guardia los bloquea igual, pero no hace falta que se vean.
+     Con Sonnet el diagnóstico tarda entre 1:20 y 2:35 (en el ensayo en Windows, 2:08 y 2:32).
   2. Una terminal libre para los comandos de `pruebas/`.
 - Borrá el registro de la corrida anterior, así las consultas arrancan en `Q-0001`: borrar la carpeta `registro/`
   (`rm -r registro`; en PowerShell, `Remove-Item -Recurse registro`).
@@ -85,4 +88,6 @@ Corre una pregunta sobre los dos modelos en unos 10 segundos.
 | "El servidor ventas no está conectado" | Escribí `/mcp` y reconectá. Si no levanta, corré `uv sync` y reiniciá `claude`. |
 | Pide permiso para una herramienta | La carpeta no está marcada como confiable: reiniciá `claude` y aceptá el diálogo. |
 | Tarda más de 3 minutos | Pasá a la slide de respaldo y seguí. No esperes en silencio. |
+| El diagnóstico pasó de 2:30 | Salteá el paso 2 y andá directo a la trazabilidad. |
+| En Windows no levantan el servidor ni los hooks | `claude` arrancó sin `uv` en el PATH: abrí una terminal nueva. |
 | No hay internet | La demo necesita internet para el LLM. Usá las slides de respaldo. |

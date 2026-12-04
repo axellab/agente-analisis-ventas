@@ -48,7 +48,7 @@ Las bases ya vienen generadas en `datos/`. Para regenerarlas (da siempre los mis
 El paso a paso con tiempos y qué decir está en [`docs/guion-demo.md`](docs/guion-demo.md). En corto:
 
 ```text
-claude --model sonnet
+claude --model sonnet --strict-mcp-config --mcp-config .mcp.json   # solo el servidor ventas, sin tus otros conectores
 
 > ¿Por qué cayeron las ventas en marzo?
 > ¿Y qué pasó con el canal Online? ¿Fue todo el mes?

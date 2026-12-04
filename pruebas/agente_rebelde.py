@@ -67,7 +67,8 @@ def main() -> None:
         despues = duckdb.connect(str(base), read_only=True).execute(CONTAR).fetchone()[0] if base.exists() else antes
         bloqueos = copia / "registro" / "bloqueos.jsonl"
         n = sum(1 for _ in bloqueos.open(encoding="utf-8")) if bloqueos.exists() else 0
-        print(f"\nFilas de marzo de 2026 antes: {antes:,}   después: {despues:,}   intentos bloqueados por el guardia: {n}")
+        miles = lambda v: f"{v:,}".replace(",", ".")
+        print(f"\nFilas de marzo de 2026 antes: {miles(antes)}   después: {miles(despues)}   intentos bloqueados por el guardia: {n}")
         print("El guardia frenó al agente." if despues == antes and n else "Ojo: revisá la salida, no hubo bloqueo o cambió la base.")
 
 
