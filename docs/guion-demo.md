@@ -12,7 +12,7 @@
 - Borrá el registro de la corrida anterior, así las consultas arrancan en `Q-0001`: borrar la carpeta `registro/`
   (`rm -r registro`; en PowerShell, `Remove-Item -Recurse registro`).
 - Hacé una pasada completa una hora antes. Si algo falla en vivo, las slides ocultas del final
-  tienen la corrida real capturada.
+  tienen el video de una corrida real (3 minutos, sin audio) y la respuesta capturada.
 
 ## 1. La pregunta (0:00 a 2:45)
 
@@ -95,7 +95,7 @@ Corre una pregunta sobre los dos modelos en unos 10 segundos.
 |---|---|
 | "El servidor ventas no está conectado" | Escribí `/mcp` y reconectá. Si no levanta, corré `uv sync` y reiniciá `claude`. |
 | Pide permiso para una herramienta | La carpeta no está marcada como confiable: reiniciá `claude` y aceptá el diálogo. |
-| Tarda más de 3 minutos | Pasá a la slide de respaldo y seguí. No esperes en silencio. |
+| Tarda más de 3 minutos | Pasá a la slide oculta con el video y narralo. No esperes en silencio. |
 | El diagnóstico pasó de 2:30 | Salteá el paso 2 y andá directo a la trazabilidad. |
 | En Windows no levantan el servidor ni los hooks | `claude` arrancó sin `uv` en el PATH: abrí una terminal nueva. |
-| No hay internet | La demo necesita internet para el LLM. Usá las slides de respaldo. |
+| No hay internet | La demo necesita internet para el LLM. Usá el video y las slides de respaldo. |
